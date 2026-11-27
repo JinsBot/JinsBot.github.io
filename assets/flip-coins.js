@@ -5,26 +5,34 @@
   const row = preview.closest('.work-row');
   const projectLink = row.querySelector('.project-action');
   const trailerLink = row.querySelector('[data-flip-trailer]');
-  if (!projectLink || !trailerLink) return;
+  const downloadLink = row.querySelector('[data-flip-download]');
+  if (!projectLink || !trailerLink || !downloadLink) return;
   const korean = document.documentElement.lang === 'ko';
   const copy = korean ? {
     ready: '레버를 눌러 코인을 던지세요',
-    rule: '한 줄 완성 → 금색은 프로젝트, 은색은 트레일러',
+    rule: '한 줄 완성 · 금색은 프로젝트\n은색은 트레일러 · 혼합은 다운로드',
     move: '빈 칸을 누르면 코인이 뒤집혀 이동해요',
     goldFace: '금색 면',
     silverFace: '은색 면',
     empty: '빈 칸',
     goldWin: '금색 한 줄 · 프로젝트 여는 중',
-    silverWin: '은색 한 줄 · 트레일러 여는 중'
+    silverWin: '은색 한 줄 · 트레일러 여는 중',
+    mixedWin: '혼합 한 줄 · itch.io 여는 중'
   } : {
     ready: 'Press the lever to scatter the coins',
-    rule: 'Gold line → Project · Silver line → Trailer',
+    rule: 'Gold line → Project · Silver → Trailer\nMixed line → Download',
     move: 'Choose an empty tile to move and flip',
     goldFace: 'gold face',
     silverFace: 'silver face',
     empty: 'empty',
     goldWin: 'Gold line · Opening project',
-    silverWin: 'Silver line · Opening trailer'
+    silverWin: 'Silver line · Opening trailer',
+    mixedWin: 'Mixed line · Opening itch.io'
+  };
+  const outcomes = {
+    gold: {link: projectLink, message: copy.goldWin, light: '207, 162, 72', border: '#a3824b', stroke: '185, 139, 56'},
+    silver: {link: trailerLink, message: copy.silverWin, light: '141, 176, 202', border: '#637c90', stroke: '90, 123, 148'},
+    mixed: {link: downloadLink, message: copy.mixedWin, light: '181, 177, 145', border: '#837e69', stroke: '132, 125, 94'}
   };
   const columns = 3;
   const rows = 3;
@@ -103,7 +111,7 @@
     const depth = lane / rows;
     return {
       x: width / 2 - 29 + (column / columns - .5) * mix(118, 123, depth),
-      y: height - 44 - (rows - lane) * 34
+      y: height - 52 - (rows - lane) * 34
     };
   }
 
@@ -116,9 +124,7 @@
 
   function drawField(now) {
     const pulse = win ? Math.sin(Math.PI * clamp((now - win.start) / winTime)) : 0;
-    const light = win?.gold ? '207, 162, 72' : '141, 176, 202';
-    const border = win?.gold ? '#a3824b' : '#637c90';
-    const lineColor = win?.gold ? '185, 139, 56' : '90, 123, 148';
+    const {light, border, stroke: lineColor} = win?.outcome ?? outcomes.silver;
     for (let lane = 0; lane < rows; lane++) {
       for (let column = 0; column < columns; column++) {
         const cell = lane * columns + column;
@@ -244,13 +250,12 @@
   }
 
   function winningLine(coins) {
-    if (coins.some(coin => coin.front !== coins[0].front)) return null;
     return lines.find(line => line.every(cell => coins.some(coin => coin.cell === cell))) ?? null;
   }
 
   function updateCaption() {
     const ruleVisible = leverHovered || button.matches(':focus-visible');
-    const message = win?.message ?? (selected !== null ? copy.move : ruleVisible ? copy.rule : copy.ready);
+    const message = win?.outcome.message ?? (selected !== null ? copy.move : ruleVisible ? copy.rule : copy.ready);
     if (hint.textContent !== message) hint.textContent = message;
   }
 
@@ -279,12 +284,13 @@
 
   function scoreBoard(line) {
     if (line) {
-      const gold = settled[0].front;
-      const message = gold ? copy.goldWin : copy.silverWin;
-      const destination = gold ? projectLink : trailerLink;
-      destination.dataset.flipWin = gold ? 'gold' : 'silver';
-      win = { line, gold, message, destination, start: performance.now() };
-      status.textContent = message;
+      let kind = 'mixed';
+      if (settled.every(coin => coin.front)) kind = 'gold';
+      if (settled.every(coin => !coin.front)) kind = 'silver';
+      const outcome = outcomes[kind];
+      outcome.link.dataset.flipWin = kind;
+      win = { line, outcome, start: performance.now() };
+      status.textContent = outcome.message;
       misses = 0;
       setState('won');
     } else {
@@ -338,7 +344,7 @@
     if (toss && now >= toss.end) finishToss(toss.coins);
     if (move && now - move.start >= 300) finishMove();
     if (win && now - win.start >= winTime) {
-      const { destination } = win;
+      const destination = win.outcome.link;
       delete destination.dataset.flipWin;
       win = null;
       setState('ready');
@@ -409,10 +415,11 @@
     const slots = plannedLine
       ? [...lines[Math.floor(Math.random() * lines.length)]]
       : Array.from({ length: rows * columns }, (_, i) => i);
-    const sharedFace = plannedLine && Math.random() < .5;
-    const coins = Array.from({ length: 3 }, () => ({
+    const lineFaces = [[true, true, true], [false, false, false], [true, false, Math.random() < .5]];
+    const plannedFaces = plannedLine ? lineFaces[Math.floor(Math.random() * lineFaces.length)] : null;
+    const coins = Array.from({ length: 3 }, (_, index) => ({
       cell: slots.splice(Math.floor(Math.random() * slots.length), 1)[0],
-      front: plannedLine ? sharedFace : Math.random() < .5,
+      front: plannedFaces ? plannedFaces[index] : Math.random() < .5,
       duration: .48 + Math.random() * .19,
       lift: 34 + Math.random() * 16,
       spins: 2 + Math.floor(Math.random() * 2),

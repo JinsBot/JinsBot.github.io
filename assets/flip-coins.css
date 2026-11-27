@@ -87,9 +87,10 @@
   transform: translateX(-50%);
   color: #4d5d67;
   font-size: 12px;
-  line-height: 1.4;
-  white-space: nowrap;
-  text-wrap: nowrap;
+  line-height: 1.25;
+  max-width: 236px;
+  white-space: pre-line;
+  text-align: center;
 }
 .flip-coins-widget[data-state="ready"] .flip-coins-button:is(:hover, :focus-visible) + .flip-coins-hint {
   color: #234a65;
@@ -105,6 +106,12 @@
   background: #e4eff6;
   border-color: #607e93;
   box-shadow: 0 0 0 3px #85a7c659;
+}
+.flip-coins-row .work-links a[data-flip-win="mixed"] {
+  color: #4c492e;
+  background: linear-gradient(105deg, #fff2cf, #e4eff6);
+  border-color: #898169;
+  box-shadow: 0 0 0 3px #b8ad861f;
 }
 @media (max-width: 1179px) {
   .flip-coins-widget { display: none; }
