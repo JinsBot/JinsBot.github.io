@@ -259,8 +259,8 @@
 
   function rollWinningFaces() {
     const roll = Math.random();
-    if (roll < .85) return outcomes.gold.faces;
-    if (roll < .95) return outcomes.silver.faces;
+    if (roll < .70) return outcomes.gold.faces;
+    if (roll < .90) return outcomes.silver.faces;
     return outcomes.bronze.faces;
   }
 
