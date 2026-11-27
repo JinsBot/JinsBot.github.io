@@ -78,6 +78,16 @@
 .flip-coins-widget:is([data-state="tossing"], [data-state="moving"], [data-state="won"]) .flip-coins-button {
   cursor: default;
 }
+.flip-coins-alignment {
+  position: absolute;
+  top: var(--project-card-caption-bottom);
+  inset-inline: 0;
+  color: #234a65;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
 .portfolio-home .flip-coins-hint {
   position: absolute;
   bottom: var(--project-card-caption-bottom);

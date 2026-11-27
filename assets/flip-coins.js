@@ -10,7 +10,8 @@
   const korean = document.documentElement.lang === 'ko';
   const copy = korean ? {
     ready: '레버를 눌러 코인을 던지세요',
-    rule: '금금금 → 프로젝트 · 은은은 → 트레일러\n은–금–은 한 줄 → 다운로드',
+    alignment: '코인 세 개를 한 줄로 맞추세요',
+    rule: '금색 3개 → 프로젝트 · 은색 3개 → 트레일러\n은–금–은 → 다운로드',
     move: '빈 칸을 누르면 코인이 뒤집혀 이동해요',
     goldFace: '금색 면',
     silverFace: '은색 면',
@@ -20,7 +21,8 @@
     bronzeWin: '은–금–은 · itch.io 여는 중'
   } : {
     ready: 'Press the lever to scatter the coins',
-    rule: 'All gold → Project · All silver → Trailer\nSilver–Gold–Silver → Download',
+    alignment: 'Place three coins in a straight line',
+    rule: '3 gold → Project · 3 silver → Trailer\nSilver–Gold–Silver → Download',
     move: 'Choose an empty tile to move and flip',
     goldFace: 'gold face',
     silverFace: 'silver face',
@@ -67,12 +69,17 @@
   cutout.className = 'flip-coins-lever-cutout';
   cutout.append(lever);
   button.append(cutout);
+  const alignment = document.createElement('span');
+  alignment.className = 'flip-coins-alignment';
+  alignment.textContent = copy.alignment;
+  alignment.hidden = true;
+  alignment.setAttribute('aria-hidden', 'true');
   const hint = document.createElement('p');
   hint.className = 'flip-coins-hint';
   hint.textContent = copy.ready;
   hint.id = 'flip-coins-hint';
   hint.setAttribute('aria-hidden', 'true');
-  button.setAttribute('aria-description', copy.rule);
+  button.setAttribute('aria-description', `${copy.alignment}. ${copy.rule}`);
   const status = document.createElement('span');
   status.className = 'sr-only';
   status.setAttribute('role', 'status');
@@ -83,7 +90,7 @@
     control.addEventListener('click', () => pickCell(cell));
     return control;
   });
-  widget.append(canvas, button, hint, status, ...cells);
+  widget.append(canvas, alignment, button, hint, status, ...cells);
   widget.dataset.state = 'ready';
   row.append(widget);
   row.classList.add('flip-coins-row');
@@ -267,6 +274,7 @@
   function updateCaption() {
     const ruleVisible = leverHovered || button.matches(':focus-visible');
     const message = win?.outcome.message ?? (selected !== null ? copy.move : ruleVisible ? copy.rule : copy.ready);
+    alignment.hidden = message !== copy.rule;
     if (hint.textContent !== message) hint.textContent = message;
   }
 
