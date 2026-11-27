@@ -78,30 +78,28 @@
 .flip-coins-widget:is([data-state="tossing"], [data-state="moving"], [data-state="won"]) .flip-coins-button {
   cursor: default;
 }
-.flip-coins-alignment {
+.flip-coins-alignment,
+.portfolio-home .flip-coins-hint {
   position: absolute;
-  top: var(--project-card-caption-bottom);
-  inset-inline: 0;
-  color: #234a65;
+  color: #4d5d67;
   font-size: 12px;
-  font-weight: 600;
   line-height: 1.25;
   text-align: center;
 }
+.flip-coins-alignment {
+  top: var(--project-card-caption-bottom);
+  inset-inline: 0;
+}
 .portfolio-home .flip-coins-hint {
-  position: absolute;
   bottom: var(--project-card-caption-bottom);
   left: 50%;
   width: max-content;
   margin: 0;
   transform: translateX(-50%);
-  color: #4d5d67;
-  font-size: 12px;
-  line-height: 1.25;
   max-width: 236px;
   white-space: pre-line;
-  text-align: center;
 }
+.flip-coins-widget[data-state="ready"] .flip-coins-alignment,
 .flip-coins-widget[data-state="ready"] .flip-coins-button:is(:hover, :focus-visible) + .flip-coins-hint {
   color: #234a65;
 }
