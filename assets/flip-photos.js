@@ -34,8 +34,7 @@
     // Keep a strip of thumbnails exposed even on a short laptop screen.
     const maxHeight = Math.min(600, innerHeight - 2 * margin,
       Math.max(above, below) + Math.min(rect.height / 3, 80));
-    const ratio = Number(thumbnail?.getAttribute('width') ?? link.dataset.photoWidth)
-      / Number(thumbnail?.getAttribute('height') ?? link.dataset.photoHeight);
+    const ratio = Number(thumbnail.getAttribute('width')) / Number(thumbnail.getAttribute('height'));
     const width = Math.min(760, viewportWidth - 2 * margin, maxHeight * ratio);
     const height = width / ratio;
     const left = Math.max(margin, Math.min(rect.left + (rect.width - width) / 2, viewportWidth - width - margin));
@@ -51,11 +50,11 @@
     hidePreview();
     opener = link;
     fullImage.src = link.href;
-    fullImage.alt = link.querySelector('img')?.alt ?? link.getAttribute('aria-label');
+    fullImage.alt = link.querySelector('img').alt;
     dialog.showModal();
   }
 
-  gallery.querySelectorAll('.flip-event-photos a, a[data-photo-width]').forEach(link => {
+  gallery.querySelectorAll('.flip-event-photos a').forEach(link => {
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && hover.matches && !dialog.open) showPreview(link);

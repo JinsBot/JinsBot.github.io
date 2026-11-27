@@ -107,11 +107,17 @@
   border-color: #607e93;
   box-shadow: 0 0 0 3px #85a7c659;
 }
-.flip-coins-row .work-links a[data-flip-win="mixed"] {
-  color: #4c492e;
-  background: linear-gradient(105deg, #fff2cf, #e4eff6);
-  border-color: #898169;
-  box-shadow: 0 0 0 3px #b8ad861f;
+.flip-coins-row .work-links a[data-flip-win="bronze"] {
+  color: #542a17;
+  background: linear-gradient(105deg, #fbe3cd, #eab28b 52%, #f7d6b9);
+  border-color: #a65d38;
+  box-shadow: 0 0 0 2px #c47b4d80, 0 0 12px 3px #bd6a3e80;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flip-coins-row .work-links a[data-flip-win="bronze"] {animation: flip-bronze-glow .9s ease-in-out}
+  @keyframes flip-bronze-glow {
+    50% {box-shadow: 0 0 0 3px #cc845c, 0 0 18px 5px #bd6a3e99}
+  }
 }
 @media (max-width: 1179px) {
   .flip-coins-widget { display: none; }

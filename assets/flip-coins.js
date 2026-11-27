@@ -10,29 +10,29 @@
   const korean = document.documentElement.lang === 'ko';
   const copy = korean ? {
     ready: '레버를 눌러 코인을 던지세요',
-    rule: '한 줄 완성 · 금색은 프로젝트\n은색은 트레일러 · 혼합은 다운로드',
+    rule: '금금금 → 프로젝트 · 은은은 → 트레일러\n은–금–은 한 줄 → 다운로드',
     move: '빈 칸을 누르면 코인이 뒤집혀 이동해요',
     goldFace: '금색 면',
     silverFace: '은색 면',
     empty: '빈 칸',
     goldWin: '금색 한 줄 · 프로젝트 여는 중',
     silverWin: '은색 한 줄 · 트레일러 여는 중',
-    mixedWin: '혼합 한 줄 · itch.io 여는 중'
+    bronzeWin: '은–금–은 · itch.io 여는 중'
   } : {
     ready: 'Press the lever to scatter the coins',
-    rule: 'Gold line → Project · Silver → Trailer\nMixed line → Download',
+    rule: 'All gold → Project · All silver → Trailer\nSilver–Gold–Silver → Download',
     move: 'Choose an empty tile to move and flip',
     goldFace: 'gold face',
     silverFace: 'silver face',
     empty: 'empty',
     goldWin: 'Gold line · Opening project',
     silverWin: 'Silver line · Opening trailer',
-    mixedWin: 'Mixed line · Opening itch.io'
+    bronzeWin: 'Silver–Gold–Silver · Opening itch.io'
   };
   const outcomes = {
-    gold: {link: projectLink, message: copy.goldWin, light: '207, 162, 72', border: '#a3824b', stroke: '185, 139, 56'},
-    silver: {link: trailerLink, message: copy.silverWin, light: '141, 176, 202', border: '#637c90', stroke: '90, 123, 148'},
-    mixed: {link: downloadLink, message: copy.mixedWin, light: '181, 177, 145', border: '#837e69', stroke: '132, 125, 94'}
+    gold: {faces: [true, true, true], link: projectLink, message: copy.goldWin, light: '207, 162, 72', border: '#a3824b', stroke: '185, 139, 56'},
+    silver: {faces: [false, false, false], link: trailerLink, message: copy.silverWin, light: '141, 176, 202', border: '#637c90', stroke: '90, 123, 148'},
+    bronze: {faces: [false, true, false], link: downloadLink, message: copy.bronzeWin, light: '205, 132, 84', border: '#a65d38', stroke: '166, 93, 56'}
   };
   const columns = 3;
   const rows = 3;
@@ -249,8 +249,19 @@
     }).join('. ');
   }
 
-  function winningLine(coins) {
-    return lines.find(line => line.every(cell => coins.some(coin => coin.cell === cell))) ?? null;
+  function winningPattern(coins) {
+    const line = lines.find(line => line.every(cell => coins.some(coin => coin.cell === cell)));
+    if (!line) return null;
+    const faces = line.map(cell => coins.find(coin => coin.cell === cell).front);
+    const kind = Object.keys(outcomes).find(key => outcomes[key].faces.every((front, i) => front === faces[i]));
+    return kind ? {line, kind} : null;
+  }
+
+  function rollWinningFaces() {
+    const roll = Math.random();
+    if (roll < .85) return outcomes.gold.faces;
+    if (roll < .95) return outcomes.silver.faces;
+    return outcomes.bronze.faces;
   }
 
   function updateCaption() {
@@ -282,11 +293,9 @@
     updateControls();
   }
 
-  function scoreBoard(line) {
-    if (line) {
-      let kind = 'mixed';
-      if (settled.every(coin => coin.front)) kind = 'gold';
-      if (settled.every(coin => !coin.front)) kind = 'silver';
+  function scoreBoard(result) {
+    if (result) {
+      const {line, kind} = result;
       const outcome = outcomes[kind];
       outcome.link.dataset.flipWin = kind;
       win = { line, outcome, start: performance.now() };
@@ -302,15 +311,15 @@
   function finishToss(coins) {
     settled = coins;
     toss = null;
-    const line = winningLine(settled);
-    if (!line) misses++;
-    scoreBoard(line);
+    const result = winningPattern(settled);
+    if (!result) misses++;
+    scoreBoard(result);
   }
 
   function finishMove() {
     settled[move.index] = move.coin;
     move = null;
-    scoreBoard(winningLine(settled));
+    scoreBoard(winningPattern(settled));
   }
 
   function pickCell(cell) {
@@ -412,19 +421,22 @@
     if (toss || move || win) return;
     selected = null;
     const plannedLine = misses >= missLimit || Math.random() < lineChance;
-    const slots = plannedLine
-      ? [...lines[Math.floor(Math.random() * lines.length)]]
-      : Array.from({ length: rows * columns }, (_, i) => i);
-    const lineFaces = [[true, true, true], [false, false, false], [true, false, Math.random() < .5]];
-    const plannedFaces = plannedLine ? lineFaces[Math.floor(Math.random() * lineFaces.length)] : null;
-    const coins = Array.from({ length: 3 }, (_, index) => ({
+    const targetLine = plannedLine ? lines[Math.floor(Math.random() * lines.length)] : null;
+    const slots = targetLine ? [...targetLine] : Array.from({ length: rows * columns }, (_, i) => i);
+    const coins = Array.from({ length: 3 }, () => ({
       cell: slots.splice(Math.floor(Math.random() * slots.length), 1)[0],
-      front: plannedFaces ? plannedFaces[index] : Math.random() < .5,
+      front: Math.random() < .5,
       duration: .48 + Math.random() * .19,
       lift: 34 + Math.random() * 16,
       spins: 2 + Math.floor(Math.random() * 2),
       yaw: (Math.random() - .5) * .28
     }));
+    // Wins from a random scatter use the same odds as guaranteed lines.
+    const winningCells = targetLine ?? winningPattern(coins)?.line;
+    if (winningCells) {
+      const faces = rollWinningFaces();
+      for (const coin of coins) coin.front = faces[winningCells.indexOf(coin.cell)];
+    }
     status.textContent = '';
     if (reducedMotion.matches) {
       finishToss(coins);

@@ -44,6 +44,8 @@
 .flip-event-photos {display:flex;gap:6px;aspect-ratio:3/2;margin-top:12px}
 .flip-event-photos a {flex:1;min-width:0;display:block;cursor:zoom-in}
 .flip-event-photos img {width:100%;height:100%;object-fit:cover}
+.flip-event-post {display:grid;grid-template-columns:minmax(0,1fr) 33.5%;grid-template-rows:minmax(0,1fr)}
+.flip-event-post .flip-post-screenshot {object-fit:contain;outline:1px solid #e2e6e8;outline-offset:-1px}
 .flip-hover-hint {display:none}
 @media (any-hover:hover) and (any-pointer:fine) {
  .flip-hover-hint {display:inline}
