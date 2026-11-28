@@ -39,6 +39,31 @@
   addEventListener('hashchange', openAnchorDetails);
   openAnchorDetails();
 
+  const portrait = document.querySelector('button.profile-portrait');
+  if (portrait) {
+    const showHelmet = visible => portrait.setAttribute('aria-pressed', String(visible));
+    let mousePress = false;
+    document.addEventListener('pointerdown', event => {
+      mousePress = event.pointerType === 'mouse';
+      if (!portrait.contains(event.target)) showHelmet(false);
+    });
+    portrait.addEventListener('click', event => {
+      if (event.detail === 0 || !mousePress) {
+        showHelmet(portrait.getAttribute('aria-pressed') !== 'true');
+      }
+    });
+    portrait.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') showHelmet(true);
+    });
+    portrait.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') showHelmet(false);
+    });
+    portrait.addEventListener('focus', () => {
+      if (portrait.matches(':focus-visible')) showHelmet(true);
+    });
+    portrait.addEventListener('blur', () => showHelmet(false));
+  }
+
   document.querySelectorAll('[data-copy-email]').forEach(button => {
     button.hidden = false;
     const label = button.querySelector('.copy-label');
