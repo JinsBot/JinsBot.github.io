@@ -57,6 +57,7 @@
 .background-row span,.background-row time{color:#57616d}
 .background-row time{text-align:right;white-space:nowrap;font-size:13px}
 .portfolio-footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid #e2e6e8;padding:25px 0 35px;font-size:14px}
+.portfolio-footer .footer-date{display:block;margin-top:3px;color:#62707b;font-size:13px;line-height:1.6}
 .portfolio-footer>div{display:flex;gap:22px}
 .work-heading{padding:36px 0 32px}
 .backlink{font-size:14px;text-decoration:none}
